@@ -16,7 +16,7 @@ alias pacloc='pacman -Qi'
 alias paclocs='pacman -Qs'
 alias pacinsd='sudo pacman -S --asdeps'
 alias pacmir='sudo pacman -Syy'
-alias paclsorphans='sudo pacman -Qdt'
+alias paclsorphans='pacman -Qdt'
 alias pacrmorphans='sudo pacman -Rs $(pacman -Qtdq)'
 alias pacfileupg='sudo pacman -Fy'
 alias pacfiles='pacman -F'
@@ -134,6 +134,27 @@ if (( $+commands[pacaur] )); then
   alias paupd="pacaur -Sy"
 fi
 
+if (( $+commands[paru] )); then
+  alias puclean='paru -Sc'
+  alias puclr='paru -Scc'
+  alias pufiles='paru -F'
+  alias puin='paru -S'
+  alias puins='paru -U'
+  alias puinsd='paru -S --asdeps'
+  alias puloc='paru -Qi'
+  alias pulocs='paru -Qs'
+  alias pulst='paru -Qe'
+  alias pumir='paru -Syy'
+  alias puorph='paru -Qtd'
+  alias pure='paru -R'
+  alias purem='paru -Rns'
+  alias purep='paru -Si'
+  alias pureps='paru -Ss'
+  alias puupd='paru -Sy'
+  alias puupg='paru -Syu'
+  alias pusu='paru -Syu --noconfirm'
+fi
+
 if (( $+commands[trizen] )); then
   alias trconf='trizen -C'
   alias trupg='trizen -Syua'
@@ -178,26 +199,29 @@ fi
 
 # Check Arch Linux PGP Keyring before System Upgrade to prevent failure.
 function upgrade() {
+  sudo pacman -Sy
   echo ":: Checking Arch Linux PGP Keyring..."
   local installedver="$(LANG= sudo pacman -Qi archlinux-keyring | grep -Po '(?<=Version         : ).*')"
   local currentver="$(LANG= sudo pacman -Si archlinux-keyring | grep -Po '(?<=Version         : ).*')"
   if [ $installedver != $currentver ]; then
     echo " Arch Linux PGP Keyring is out of date."
     echo " Updating before full system upgrade."
-    sudo pacman -Sy --needed --noconfirm archlinux-keyring
+    sudo pacman -S --needed --noconfirm archlinux-keyring
   else
     echo " Arch Linux PGP Keyring is up to date."
     echo " Proceeding with full system upgrade."
   fi
   if (( $+commands[yay] )); then
-    yay -Syu
+    yay -Su
   elif (( $+commands[trizen] )); then
-    trizen -Syu
+    trizen -Su
+  elif (( $+commands[paru] )); then
+    paru -Su
   elif (( $+commands[pacaur] )); then
-    pacaur -Syu
+    pacaur -Su
   elif (( $+commands[aura] )); then
-    sudo aura -Syu
+    sudo aura -Su
   else
-    sudo pacman -Syu
+    sudo pacman -Su
   fi
 }
